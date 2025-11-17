@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Trigonometría - Cantidad Variable</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        /* Sección de configuración para el input */
+        .config-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #e9f0f9;
+        }
+        .config-section label {
+            font-weight: bold;
+            color: #333;
+            margin-right: 10px;
+        }
+        .config-section input[type="number"] {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        .config-section button {
+            padding: 8px 15px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .config-section button:hover {
+            background-color: #e0a800;
+        }
+
+        /* Estilos de Preguntas */
+        .question-block {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #212529;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Estilos de Botones de Calificación y Envío */
+        .button-group {
+            margin-top: 20px;
+        }
+        .button-group button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        #calculateBtn {
+            background-color: #28a745;
+            color: white;
+        }
+        #calculateBtn:hover {
+            background-color: #218838;
+        }
+        #sendBtn {
+            background-color: #007bff;
+            color: white;
+            display: none;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de Resultados */
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .correct-answer {
+            color: #155724;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Examen de Trigonometría</h1>
+    <p style="text-align: center; font-weight: bold;">Banco total de preguntas: <span id="totalQuestionsAvailable" style="color: #007bff;">100</span>.</p>
+    
+    <div class="config-section">
+        <label for="numQuestions">Número de preguntas a evaluar:</label>
+        <input type="number" id="numQuestions" value="20" min="1" max="100" style="width: 80px; text-align: center;">
+        <button type="button" onclick="generateQuiz()">Cargar Nuevo Examen</button>
+    </div>
+
+    <p style="text-align: center; font-weight: bold;">Preguntas cargadas: <span id="currentLoadedQuestions" style="color: #dc3545;">20</span>.</p>
+    
+    <form id="quizForm">
+        </form>
+    
+    <div class="button-group">
+        <button type="button" id="calculateBtn" onclick="calculateScore()">Calificar Examen</button>
+        <button type="button" id="sendBtn" onclick="sendResults()">Enviar Resultados a rjhimyaa@gmailcom</button>
+    </div>
+    
+    <div id="results" class="results"></div>
+</div>
+
+<script>
+    // Correo de destino
+    const DESTINATION_EMAIL = "rjhimyaa@gmailcom";
+
+    // ***************************************************************
+    // 1. BANCO DE 100 PREGUNTAS (Extraídas de TRIGONOMETRIA.pdf)
+    // ***************************************************************
+    const quizData = [
+        { id: 1, question: "Calcular el valor de la expresión 5 𝑠𝑒𝑛2 45° + 8 cos2 30°", options: ["8 1/2", "4", "1 1/2", "3/2"], correctAnswer: "8 1/2" },
+        { id: 2, question: "Calcular el valor de la expresión 3 𝑠𝑒𝑛 30° + 6 cos2 45°", options: ["1/2", "−2", "4 1/2", "1"], correctAnswer: "4 1/2" },
+        { id: 3, question: "Calcular el valor de la expresión 5 tan2 45° + 2 𝑠𝑒𝑐2 45°", options: ["19", "4", "1", "9/4"], correctAnswer: "19" },
+        { id: 4, question: "Calcular el valor de la expresión 4 cos 60° + 5 csc 30°", options: ["3", "12", "7", "−1"], correctAnswer: "12" },
+        { id: 5, question: "Calcular el valor de la expresión 4 cos 30° + 6 𝑠𝑒𝑛 45°", options: ["3√2", "2√3", "√3 − √2", "2√3 + 3√2"], correctAnswer: "2√3 + 3√2" },
+        { id: 6, question: "Calcular el valor de la expresión 6 tan 30° + 2 csc 45°", options: ["2√2", "√3", "2√3 + 2√2", "√2"], correctAnswer: "2√3 + 2√2" },
+        { id: 7, question: "Calcular el valor de la expresión 𝑠𝑒𝑛230° + sec2 45°", options: ["2 1/4", "12", "1", "√3"], correctAnswer: "2 1/4" },
+        { id: 8, question: "Calcular el valor de la expresión cos2 60° + 𝑠𝑒𝑛2 45°", options: ["2", "3/4", "4", "1"], correctAnswer: "2" },
+        { id: 9, question: "Calcular el valor de la expresión (𝑠𝑒𝑛245°+𝑠𝑒𝑛230°)/(cos2 45°+sec2 45°)", options: ["4 3/10", "3/10", "√2", "5/4"], correctAnswer: "4 3/10" },
+        { id: 10, question: "Calcular el valor de la expresión (𝑠𝑒𝑛 30°+csc 30°)/(𝑠𝑒𝑛230°+cos2 60°)", options: ["2", "1/3", "−1", "5"], correctAnswer: "2" },
+        { id: 11, question: "Calcular el valor de la expresión csc2 30° + tan2 45°", options: ["1", "√3", "5", "2√2"], correctAnswer: "5" },
+        { id: 12, question: "Calcular el valor de la expresión csc2 45° + 𝑐𝑜𝑠2 30°", options: ["9", "−2", "3", "2 3/4"], correctAnswer: "3" },
+        { id: 13, question: "Calcular el valor de la expresión (cos 60°+cos 30°)/(csc2 30°+𝑠𝑒𝑛2 45°)", options: ["3", "1/9", "(1+√3)/9", "1/3"], correctAnswer: "(1+√3)/9" },
+        { id: 14, question: "Calcular el valor de la expresión (tan2 30°+𝑠𝑒𝑛230°)/(csc2 45°+𝑐𝑠𝑐2 30°)", options: ["7/72", "1", "2", "5/3"], correctAnswer: "7/72" },
+        { id: 15, question: "Calcular el valor de la expresión (cos2 30°+tan2 30°)/(𝑠𝑒𝑛2 45°+cos2 60°)", options: ["2", "−1", "6", "13/9"], correctAnswer: "13/9" },
+        { id: 16, question: "Una expresión equivalente a (𝑠𝑒𝑛 𝑥+cos 𝑥)/𝑠𝑒𝑛 𝑥 es:", options: ["cos 𝑥", "4/tan 𝑥", "1 + 1/tan 𝑥", "𝑠𝑒𝑛 𝑥"], correctAnswer: "1 + 1/tan 𝑥" },
+        { id: 17, question: "Una expresión equivalente a cos 𝑥/cot 𝑥 es:", options: ["𝑠𝑒𝑛 𝑥", "𝑠𝑒𝑛 𝑥/cos 𝑥", "tan 𝑥", "𝑐𝑜𝑠 𝑥"], correctAnswer: "𝑠𝑒𝑛 𝑥" },
+        { id: 18, question: "Una expresión equivalente a (𝑠𝑒𝑛 𝑥)/(csc 𝑥) + (cos 𝑥)/(sec 𝑥) = 1 es:", options: ["1/csc 𝑥", "csc 𝑥", "tan 𝑥", "1"], correctAnswer: "1" },
+        { id: 19, question: "Una expresión equivalente a tan 𝑥/𝑠𝑒𝑛 𝑥 es:", options: ["1/cos 𝑥", "sen 𝑥", "sec 𝑥", "cos 𝑥"], correctAnswer: "sec 𝑥" },
+        { id: 20, question: "Una expresión equivalente a sec 𝑦/(tan 𝑦 +cot 𝑦) es:", options: ["1", "−2", "tan 𝑦", "𝑠𝑒𝑛 𝑦"], correctAnswer: "𝑠𝑒𝑛 𝑦" },
+        { id: 21, question: "Una expresión equivalente a csc 𝑥/𝑐𝑜𝑡 𝑥 es:", options: ["1", "sec 𝑥", "tan 𝑥", "cos 𝑥"], correctAnswer: "tan 𝑥" },
+        { id: 22, question: "Una expresión equivalente a (1−𝑠𝑒𝑛 𝑥)/cos 𝑥 es:", options: ["cos 𝑥/(1+𝑠𝑒𝑛 𝑥)", "𝑠𝑒𝑛 𝑥", "1/(1+𝑠𝑒𝑛 𝑥)", "tan 𝑥"], correctAnswer: "cos 𝑥/(1+𝑠𝑒𝑛 𝑥)" },
+        { id: 23, question: "Una expresión equivalente a sec 𝑥 (1 − 𝑠𝑒𝑛2𝑥) es:", options: ["1", "𝑠𝑒𝑛 𝑥", "cos 𝑥", "tan x cos 𝑥"], correctAnswer: "cos 𝑥" },
+        { id: 24, question: "Una expresión equivalente a 𝑠𝑒𝑛 𝑥 ∙ sec 𝑥 es:", options: ["1/tan 𝑥", "2 cos 𝑥", "√2", "tan 𝑥"], correctAnswer: "tan 𝑥" },
+        { id: 25, question: "Una expresión equivalente a (tan 𝑥− 𝑠𝑒𝑛 𝑥)/𝑠𝑒𝑛3 𝑥 es:", options: ["sec 𝑥/(1+cos 𝑥)", "1 − 𝑠𝑒𝑛 𝑥", "tan 𝑥", "tan 𝑥/(1+cos 𝑥)"], correctAnswer: "tan 𝑥/(1+cos 𝑥)" },
+        { id: 26, question: "Una expresión equivalente a 1/(𝑠𝑒𝑐 𝑦 +tan 𝑦) es:", options: ["sec 𝑦", "sec 𝑦 − tan 𝑦", "cos 𝑦", "1 − tan 𝑦"], correctAnswer: "sec 𝑦 − tan 𝑦" },
+        { id: 27, question: "Una expresión equivalente a csc 𝑥/(tan 𝑥+cot 𝑥) es:", options: ["tan 𝑥 − cos 𝑥", "1 + cos 𝑥", "sen 𝑥", "cos 𝑥"], correctAnswer: "sen 𝑥" },
+        { id: 28, question: "Una expresión equivalente a 𝑠𝑒𝑛 𝑥/cot 𝑥 es:", options: ["sec 𝑥 − 1", "cos 𝑥", "sec x − cos x", "sen 𝑥"], correctAnswer: "sec x − cos x" },
+        { id: 29, question: "Una expresión equivalente a cos2 𝑥 es:", options: ["(1 + 𝑠𝑒𝑛 𝑥)(1 − 𝑠𝑒𝑛 𝑥)", "(1 − 𝑠𝑒𝑛 𝑥)", "𝑠𝑒𝑛 𝑥", "(1 + 2𝑠𝑒𝑛 𝑥)"], correctAnswer: "(1 + 𝑠𝑒𝑛 𝑥)(1 − 𝑠𝑒𝑛 𝑥)" },
+        { id: 30, question: "Una expresión equivalente a (1 − 𝑠𝑒𝑛2𝑥)(1 + tan2 𝑥) es:", options: ["cos 𝑥", "1", "2𝑠𝑒𝑛 𝑥", "cos 𝑥 − 1"], correctAnswer: "1" },
+        { id: 31, question: "Una expresión equivalente a 2 𝑠𝑒𝑛2 𝑥 + cos2 𝑥 es:", options: ["1 − tan 𝑥", "1", "1 + 𝑠𝑒𝑛2 𝑥", "2 + cos2 𝑥"], correctAnswer: "1 + 𝑠𝑒𝑛2 𝑥" },
+        { id: 32, question: "Una expresión equivalente a tan2 𝑥 ∙ cot2 𝑥 es:", options: ["cos2 𝑥", "𝑠𝑒𝑛2 𝑥 + 2", "cos 𝑥 ∙ 𝑠𝑒𝑛 𝑥", "𝑠𝑒𝑛2 𝑥 + cos2 𝑥"], correctAnswer: "𝑠𝑒𝑛2 𝑥 + cos2 𝑥" },
+        { id: 33, question: "Una expresión equivalente a 1/(1+𝑠𝑒𝑛 𝑦) + 1/(1−𝑠𝑒𝑛 𝑦) es:", options: ["cot2 𝑦", "2 sec2 𝑦", "tan2 𝑦", "2 𝑠𝑒𝑛 𝑦 + cos 𝑦"], correctAnswer: "2 sec2 𝑦" },
+        { id: 34, question: "Una expresión equivalente a 2 tan 𝑥 + 1 es:", options: ["(cos 𝑥+2𝑠𝑒𝑛 𝑥)/cos 𝑥", "tan 𝑥/cos 𝑥", "(1+𝑠𝑒𝑛 𝑥)/cos 𝑥", "tan 𝑥"], correctAnswer: "(cos 𝑥+2𝑠𝑒𝑛 𝑥)/cos 𝑥" },
+        { id: 35, question: "Una expresión equivalente a 1/tan2 𝑥 − cos2 𝑥 es:", options: ["𝑠𝑒𝑛 𝑥 ∙ 𝑐𝑜𝑠 𝑥", "tan 𝑥", "cos2 𝑥", "cos2 𝑥 ∙ cot2 𝑥"], correctAnswer: "cos2 𝑥 ∙ cot2 𝑥" },
+        { id: 36, question: "Una expresión equivalente a (𝑠𝑒𝑛 𝑥+tan 𝑥)/(cot 𝑥 +csc 𝑥) es:", options: ["1 − tan 𝑥", "𝑠𝑒𝑛 𝑥", "𝑠𝑒𝑛 𝑥 ∙ tan 𝑥", "𝑠𝑒𝑐 𝑥"], correctAnswer: "𝑠𝑒𝑐 𝑥" },
+        { id: 37, question: "Una expresión equivalente a (tan 𝑥 +cot 𝑥)/(tan 𝑥−cot 𝑥) es:", options: ["1/(tan2 𝑥−1)", "sec2 𝑥/(tan2 𝑥−1)", "sec2 𝑥/(𝑠𝑒𝑛 𝑥)", "1"], correctAnswer: "sec2 𝑥/(tan2 𝑥−1)" },
+        { id: 38, question: "Una expresión equivalente a 1 − 2𝑠𝑒𝑛2𝑥 es:", options: ["(cot 𝑥−tan 𝑥)/(tan 𝑥+cot 𝑥)", "cos 𝑥 + 2", "tan 𝑥 − cos 𝑥", "1/(tan 𝑥+cot 𝑥)"], correctAnswer: "(cot 𝑥−tan 𝑥)/(tan 𝑥+cot 𝑥)" },
+        { id: 39, question: "Una expresión equivalente a 1/(sec 𝑥−1) + 1/(sec 𝑥+1) es:", options: ["1 + tan 𝑥", "2 csc 𝑥", "2 csc 𝑥 ∙ cot 𝑥", "2 − cot 𝑥"], correctAnswer: "2 csc 𝑥 ∙ cot 𝑥" },
+        { id: 40, question: "Una expresión equivalente a (1 − 𝑠𝑒𝑛2𝛽)(1 + tan2 𝛽) es", options: ["1 + 𝑠𝑒𝑛 𝛽", "𝑠𝑒𝑛 𝛽 ∙ sec 𝛽 ∙ cot 𝛽", "𝑠𝑒𝑛 𝛽 ∙ cot 𝛽", "tan 𝛽"], correctAnswer: "𝑠𝑒𝑛 𝛽 ∙ cot 𝛽" },
+        { id: 41, question: "Una expresión equivalente a (𝑠𝑒𝑛 𝜃 + cos 𝜃)2 + (𝑠𝑒𝑛 𝜃 − cos 𝜃)2 es", options: ["2(tan2 𝜃 cos2 𝜃 − 1)", "cos2 𝜃 − 𝑠𝑒𝑛2 𝜃", "2(tan2 𝜃 cos2 𝜃)", "2(tan2 𝜃 cos2 𝜃 + cot2 𝜃 𝑠𝑒𝑛2𝜃)"], correctAnswer: "2(tan2 𝜃 cos2 𝜃)" },
+        { id: 42, question: "Una expresión equivalente a tan 𝑥 (cos2 𝑥−𝑠𝑒𝑛2𝑥)/(1−tan2 𝑥) es", options: ["𝑠𝑒𝑛2𝑥", "(𝑠𝑒𝑛3𝑥+cos3𝑥)/(𝑠𝑒𝑛 𝑥+cos 𝑥)", "(𝑠𝑒𝑛3𝑥+cos3𝑥)/(tan 𝑥)", "1 − cos2 𝑥"], correctAnswer: "(𝑠𝑒𝑛3𝑥+cos3𝑥)/(𝑠𝑒𝑛 𝑥+cos 𝑥)" },
+        { id: 43, question: "Una expresión equivalente a sec 𝑑 + tan 𝑑 es:", options: ["cos 𝑑/(1−𝑠𝑒𝑛 𝑑)", "1/(1−𝑠𝑒𝑛 𝑑)", "tan 𝑑 + 2", "cos 𝑑"], correctAnswer: "1/(1−𝑠𝑒𝑛 𝑑)" },
+        { id: 44, question: "Resolver la ecuación trigonométrica 𝑠𝑒𝑛 𝑥 = 𝑠𝑒𝑛 80°", options: ["𝑥 = 45°", "𝑥 = 80°", "𝑥 = 23°", "𝑥 = 12°"], correctAnswer: "𝑥 = 80°" },
+        { id: 45, question: "Resolver la ecuación trigonométrica cos(40° − 𝑥) = cos 𝑥", options: ["𝑥 = 17°", "𝑥 = 40°", "𝑥 = 26°", "𝑥 = 20°"], correctAnswer: "𝑥 = 20°" },
+        { id: 46, question: "Resolver la ecuación trigonométrica cos 𝑦 = cos(60° − 𝑦)", options: ["𝑥 = 13°", "𝑥 = 60°", "𝑥 = 30°", "𝑥 = 90°"], correctAnswer: "𝑥 = 30°" },
+        { id: 47, question: "Resolver la ecuación trigonométrica tan 𝑥 = tan(𝜋/2 − 2𝑥)", options: ["𝑥 = 30°", "𝑥 = 45°", "𝑥 = 38°", "𝑥 = 10°"], correctAnswer: "𝑥 = 30°" },
+        { id: 48, question: "Resolver la ecuación trigonométrica cos 𝑥 + 2𝑠𝑒𝑛 𝑥 = 2", options: ["𝑥 = 90°", "𝑥 = 36°52′", "𝑥 = 0°", "a) y b)"], correctAnswer: "a) y b)" },
+        { id: 49, question: "Resolver la ecuación trigonométrica 2𝑠𝑒𝑛 𝑥 = 1", options: ["𝑥 = 30°", "𝑥 = 90°", "𝑥 = 150°", "a) y c)"], correctAnswer: "a) y c)" },
+        { id: 50, question: "Resolver la ecuación trigonométrica 2 cos 𝑥 = cot 𝑥", options: ["𝑥 = 13°", "𝑥 = 30°", "𝑥 = 150°", "b) y c)"], correctAnswer: "b) y c)" },
+        { id: 51, question: "Resolver la ecuación trigonométrica csc 𝑥 = sec 𝑥", options: ["𝑥 = 45°, 225°", "𝑥 = 21°, 49°", "𝑥 = 52°, 114°", "𝑥 = 45°, 340°"], correctAnswer: "𝑥 = 45°, 225°" },
+        { id: 52, question: "Resolver la ecuación trigonométrica 2 cos 𝑥 ∙ tan 𝑥 − 1 = 0", options: ["𝑥 = 27°, 50°", "𝑥 = 16°, 250°", "𝑥 = 30°, 150°", "𝑥 = 3°, 120°"], correctAnswer: "𝑥 = 30°, 150°" },
+        { id: 53, question: "Resolver la ecuación trigonométrica 4 cos2 𝑥 = 3 − 4 cos 𝑥", options: ["𝑥 = 90°, 270°", "𝑥 = 15°, 30°", "𝑥 = 6°, 58°", "𝑥 = 60°, 300°"], correctAnswer: "𝑥 = 60°, 300°" },
+        { id: 54, question: "Resolver la ecuación trigonométrica cos2 𝑥 = 3(1−𝑠𝑒𝑛 𝑥)/2", options: ["𝑥 = 15°, 67°, 250°", "𝑥 = 30°, 90°, 150°", "𝑥 = 37°, 152°, 200°", "𝑥 = 20°, 50°, 75°"], correctAnswer: "𝑥 = 30°, 90°, 150°" },
+        { id: 55, question: "Resolver la ecuación trigonométrica 3 cos2 𝑥 + 𝑠𝑒𝑛2 𝑥 = 3", options: ["𝑥 = 54°, 190°, 260°", "𝑥 = 10°, 40°, 60°", "𝑥 = 0°, 180°, 360°", "𝑥 = 45°, 59°, 75°"], correctAnswer: "𝑥 = 0°, 180°, 360°" },
+        { id: 56, question: "Resolver la ecuación trigonométrica 2 𝑠𝑒𝑛2𝑥 + 𝑠𝑒𝑛 𝑥 = 0", options: ["𝑥 = 0°, 180°, 210°", "𝑥 = 23°, 85°, 110°", "𝑥 = 49°, 70°, 270°", "𝑥 = 88°, 153°, 220°"], correctAnswer: "𝑥 = 0°, 180°, 210°" },
+        { id: 57, question: "Resolver la ecuación trigonométrica cos 𝑥 + 2𝑠𝑒𝑛2 𝑥 = 1", options: ["𝑥 = 10°, 20°, 140°, 260°", "𝑥 = 17°, 29°, 53°, 77°", "𝑥 = 10°, 23°, 48°, 160°", "𝑥 = 0°, 120°, 240°, 360°"], correctAnswer: "𝑥 = 0°, 120°, 240°, 360°" },
+        { id: 58, question: "Resolver la ecuación trigonométrica 𝑠𝑒𝑛 𝑥 = cos 𝑥", options: ["𝑥 = 35°, 125°", "𝑥 = 45°, 225°", "𝑥 = 55°, 240°", "𝑥 = 85°, 135°"], correctAnswer: "𝑥 = 45°, 225°" },
+        { id: 59, question: "Resolver la ecuación trigonométrica cos 𝑥 = √3 𝑠𝑒𝑛 𝑥", options: ["𝑥 = 20°, 90°, 110°, 230°", "𝑥 = 10°, 85°, 115°, 267°", "𝑥 = 30°, 150°, 210°, 330°", "𝑥 = 45°, 65°, 78°, 98°"], correctAnswer: "𝑥 = 30°, 150°, 210°, 330°" },
+        { id: 60, question: "Resolver la ecuación trigonométrica tan2 𝑥 + 3 = 2 sec2 𝑥", options: ["𝑥 = 45°, 135°, 225°, 315°", "𝑥 = 16°, 25°, 28°, 115°", "𝑥 = 5°, 95°, 185°, 275°", "𝑥 = 13°, 73°, 146°, 219°"], correctAnswer: "𝑥 = 45°, 135°, 225°, 315°" },
+        { id: 61, question: "Resolver la ecuación trigonométrica csc2 𝑥 = 2 cot2 𝑥", options: ["𝑥 = 5°, 35°, 125°, 280°", "𝑥 = 7°, 76°, 145°, 255°", "𝑥 = 30°, 175°, 210°, 283°", "𝑥 = 45°, 135°, 225°, 315°"], correctAnswer: "𝑥 = 45°, 135°, 225°, 315°" },
+        { id: 62, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 50, 𝑐 = 40", options: ["𝑎 = 20, 𝐵 = 45°10′, 𝐶 = 70°45′, 𝐴𝑟𝑒𝑎 = 100", "𝑎 = 64.01, 𝐵 = 51°20′, 𝐶 = 38°40′, 𝐴𝑟𝑒𝑎 = 1000", "𝑎 = 17.21, 𝐵 = 21°13′, 𝐶 = 28°10′, 𝐴𝑟𝑒𝑎 = 250", "𝑎 = 14.51, 𝐵 = 31°26′, 𝐶 = 68°30′, 𝐴𝑟𝑒𝑎 = 560"], correctAnswer: "𝑎 = 64.01, 𝐵 = 51°20′, 𝐶 = 38°40′, 𝐴𝑟𝑒𝑎 = 1000" },
+        { id: 63, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 30, 𝑏 = 25", options: ["𝑐 = 15.82, 𝐵 = 26°21′, 𝐶 = 43°4′, 𝐴𝑟𝑒𝑎 = 70.35", "𝑐 = 18.51, 𝐵 = 57°15′, 𝐶 = 13°34′, 𝐴𝑟𝑒𝑎 = 16.15", "𝑐 = 6.82, 𝐵 = 36°16′, 𝐶 = 25°15′, 𝐴𝑟𝑒𝑎 = 27.00", "𝑐 = 16.58, 𝐵 = 56°26′, 𝐶 = 33°34′, 𝐴𝑟𝑒𝑎 = 207.25"], correctAnswer: "𝑐 = 16.58, 𝐵 = 56°26′, 𝐶 = 33°34′, 𝐴𝑟𝑒𝑎 = 207.25" },
+        { id: 64, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑐 = 60, 𝐶 = 28°30′", options: ["𝑏 = 110.51, 𝐵 = 61°30′, 𝑎 = 125.74, 𝐴𝑟𝑒𝑎 = 3315.30", "𝑏 = 10.81, 𝐵 = 41°23′, 𝑎 = 25.30, 𝐴𝑟𝑒𝑎 = 315.80", "𝑏 = 52.33, 𝐵 = 70°15′, 𝑎 = 73.46, 𝐴𝑟𝑒𝑎 = 215.60", "𝑏 = 19.11, 𝐵 = 23°58′, 𝑎 = 168.34, 𝐴𝑟𝑒𝑎 = 75.14"], correctAnswer: "𝑏 = 52.33, 𝐵 = 70°15′, 𝑎 = 73.46, 𝐴𝑟𝑒𝑎 = 215.60" },
+        { id: 65, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 4, 𝐵 = 62°30′", options: ["𝑏 = 2.78, 𝑐 = 3.34, 𝐶 = 17°43′, 𝐴𝑟𝑒𝑎 = 5.69", "𝑏 = 5.85, 𝑐 = 1.20, 𝐶 = 76°28′, 𝐴𝑟𝑒𝑎 = 8.87", "𝑏 = 3.55, 𝑐 = 1.84, 𝐶 = 27°30′, 𝐴𝑟𝑒𝑎 = 3.27", "𝑏 = 1.05, 𝑐 = 9.38, 𝐶 = 37°24′, 𝐴𝑟𝑒𝑎 = 1.36"], correctAnswer: "𝑏 = 2.78, 𝑐 = 3.34, 𝐶 = 17°43′, 𝐴𝑟𝑒𝑎 = 5.69" },
+        { id: 66, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 14, 𝑐 = 18", options: ["𝑎 = 22.81, 𝐶 = 52°7′, 𝐵 = 37°53′, 𝐴𝑟𝑒𝑎 = 126", "𝑎 = 12.43, 𝐶 = 23°41′, 𝐵 = 17°4′, 𝐴𝑟𝑒𝑎 = 46", "𝑎 = 2.58, 𝐶 = 19°37′, 𝐵 = 28°33′, 𝐴𝑟𝑒𝑎 = 86", "𝑎 = 27.43, 𝐶 = 41°40′, 𝐵 = 7°18′, 𝐴𝑟𝑒𝑎 = 75"], correctAnswer: "𝑎 = 22.81, 𝐶 = 52°7′, 𝐵 = 37°53′, 𝐴𝑟𝑒𝑎 = 126" },
+        { id: 67, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 7.50, 𝑐 = 5.25", options: ["𝑏 = 7.75, 𝐶 = 26°35′, 𝐵 = 59°20′, 𝐴𝑟𝑒𝑎 = 4.14", "𝑏 = 3.52, 𝐶 = 74°56′, 𝐵 = 23°45′, 𝐴𝑟𝑒𝑎 = 9.24", "𝑏 = 1.25, 𝐶 = 22°18′, 𝐵 = 17°13′, 𝐴𝑟𝑒𝑎 = 11.60", "𝑏 = 5.35, 𝐶 = 44°30′, 𝐵 = 45°30′, 𝐴𝑟𝑒𝑎 = 14.04"], correctAnswer: "𝑏 = 5.35, 𝐶 = 44°30′, 𝐵 = 45°30′, 𝐴𝑟𝑒𝑎 = 14.04" },
+        { id: 68, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 30, 𝐶 = 40°30′", options: ["𝑐 = 20.16, 𝑎 = 19.25, 𝐵 = 19°13′, 𝐴𝑟𝑒𝑎 = 84.50", "𝑐 = 25.62, 𝑎 = 39.45, 𝐵 = 49°30′, 𝐴𝑟𝑒𝑎 = 384.30", "𝑐 = 35.60, 𝑎 = 43.30, 𝐵 = 18°20′, 𝐴𝑟𝑒𝑎 = 198.10", "𝑐 = 5.61, 𝑎 = 3.42, 𝐵 = 43°38′, 𝐴𝑟𝑒𝑎 = 14.20"], correctAnswer: "𝑐 = 25.62, 𝑎 = 39.45, 𝐵 = 49°30′, 𝐴𝑟𝑒𝑎 = 384.30" },
+        { id: 69, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 90, 𝐶 = 20°", options: ["𝑏 = 84.57, 𝑐 = 30.79, 𝐵 = 70°, 𝐴𝑟𝑒𝑎 = 1301.95", "𝑏 = 12.67, 𝑐 = 10.90, 𝐵 = 30°30′, 𝐴𝑟𝑒𝑎 = 123.51", "𝑏 = 4.14, 𝑐 = 23.10, 𝐵 = 10°50′, 𝐴𝑟𝑒𝑎 = 13.92", "𝑏 = 3.52, 𝑐 = 65.19, 𝐵 = 20°, 𝐴𝑟𝑒𝑎 = 11.45"], correctAnswer: "𝑏 = 84.57, 𝑐 = 30.79, 𝐵 = 70°, 𝐴𝑟𝑒𝑎 = 1301.95" },
+        { id: 70, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 22, 𝑐 = 45", options: ["𝑎 = 10.18, 𝐶 = 13°46′, 𝐵 = 76°34′, 𝐴𝑟𝑒𝑎 = 165", "𝑎 = 5.86, 𝐶 = 33°26′, 𝐵 = 17°4′, 𝐴𝑟𝑒𝑎 = 315", "𝑎 = 50.08, 𝐶 = 63°56′, 𝐵 = 26°4′, 𝐴𝑟𝑒𝑎 = 495", "𝑎 = 6.18, 𝐶 = 3°50′, 𝐵 = 16°31′, 𝐴𝑟𝑒𝑎 = 45"], correctAnswer: "𝑎 = 50.08, 𝐶 = 63°56′, 𝐵 = 26°4′, 𝐴𝑟𝑒𝑎 = 495" },
+        { id: 71, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 5.3, 𝑏 = 4.7", options: ["𝑐 = 2.14, 𝐶 = 7°10′, 𝐵 = 22°18′, 𝐴𝑟𝑒𝑎 = 15.13", "𝑐 = 4.34, 𝐶 = 72°20′, 𝐵 = 65°8′, 𝐴𝑟𝑒𝑎 = 7.3", "𝑐 = 1.50, 𝐶 = 17°52′, 𝐵 = 12°14′, 𝐴𝑟𝑒𝑎 = 2.83", "𝑐 = 2.44, 𝐶 = 27°32′, 𝐵 = 62°28′, 𝐴𝑟𝑒𝑎 = 5.73"], correctAnswer: "𝑐 = 2.44, 𝐶 = 27°32′, 𝐵 = 62°28′, 𝐴𝑟𝑒𝑎 = 5.73" },
+        { id: 72, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑐 = 45, 𝐵 = 65°50′", options: ["𝑏 = 10.31, 𝑎 = 19.55, 𝐶 = 42°20′, 𝐴𝑟𝑒𝑎 = 256.80", "𝑏 = 100.29, 𝑎 = 109.75, 𝐶 = 24°10′, 𝐴𝑟𝑒𝑎 = 2256.52", "𝑏 = 80.35, 𝑎 = 10.15, 𝐶 = 40°15′, 𝐴𝑟𝑒𝑎 = 1256.86", "𝑏 = 15.75, 𝑎 = 29.25, 𝐶 = 14°50′, 𝐴𝑟𝑒𝑎 = 100.90"], correctAnswer: "𝑏 = 15.75, 𝑎 = 29.25, 𝐶 = 14°50′, 𝐴𝑟𝑒𝑎 = 100.90" },
+        { id: 73, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 43.5, 𝐵 = 38°", options: ["𝑐 = 5.17, 𝑏 = 16.58, 𝐶 = 42°3′, 𝐴𝑟𝑒𝑎 = 5.17", "𝑐 = 34.27, 𝑏 = 26.78, 𝐶 = 52°, 𝐴𝑟𝑒𝑎 = 458.87", "𝑐 = 37, 𝑏 = 36.52, 𝐶 = 26°10′, 𝐴𝑟𝑒𝑎 = 58.35", "𝑐 = 15.25, 𝑏 = 21.80, 𝐶 = 12°28′, 𝐴𝑟𝑒𝑎 = 8.25"], correctAnswer: "𝑐 = 34.27, 𝑏 = 26.78, 𝐶 = 52°, 𝐴𝑟𝑒𝑎 = 458.87" },
+        { id: 74, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 30, 𝑐 = 40", options: ["𝑎 = 38, 𝐶 = 83°18′, 𝐵 = 7°12′, 𝐴𝑟𝑒𝑎 = 80", "𝑎 = 7, 𝐶 = 53°8′, 𝐵 = 26°30′, 𝐴𝑟𝑒𝑎 = 160", "𝑎 = 50, 𝐶 = 53°8′, 𝐵 = 36°52′, 𝐴𝑟𝑒𝑎 = 600", "𝑎 = 32, 𝐶 = 13°18′, 𝐵 = 46°28′, 𝐴𝑟𝑒𝑎 = 320"], correctAnswer: "𝑎 = 50, 𝐶 = 53°8′, 𝐵 = 36°52′, 𝐴𝑟𝑒𝑎 = 600" },
+        { id: 75, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 11.8, 𝑏 = 3.8", options: ["𝑐 = 11.17, 𝐶 = 71°13′, 𝐵 = 18°47′, 𝐴𝑟𝑒𝑎 = 21.22", "𝑐 = 1.57, 𝐶 = 51°30′, 𝐵 = 38°30′, 𝐴𝑟𝑒𝑎 = 1.18", "𝑐 = 30.40, 𝐶 = 17°35′, 𝐵 = 73°25′, 𝐴𝑟𝑒𝑎 = 30.72", "𝑐 = 76.57, 𝐶 = 42°38′, 𝐵 = 48°22′, 𝐴𝑟𝑒𝑎 = 40.23"], correctAnswer: "𝑐 = 11.17, 𝐶 = 71°13′, 𝐵 = 18°47′, 𝐴𝑟𝑒𝑎 = 21.22" },
+        { id: 76, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 2, 𝐵 = 27°20′", options: ["𝑐 = 8.17, 𝑎 = 1.56, 𝐶 = 32°13′, 𝐴𝑟𝑒𝑎 = 5.82", "𝑐 = 7.13, 𝑎 = 2.84, 𝐶 = 47°35′, 𝐴𝑟𝑒𝑎 = 7.13", "𝑐 = 9.16, 𝑎 = 2.67, 𝐶 = 21°50′, 𝐴𝑟𝑒𝑎 = 4.17", "𝑐 = 3.87, 𝑎 = 4.35, 𝐶 = 62°40′, 𝐴𝑟𝑒𝑎 = 3.87"], correctAnswer: "𝑐 = 7.13, 𝑎 = 2.84, 𝐶 = 47°35′, 𝐴𝑟𝑒𝑎 = 7.13" },
+        { id: 77, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 57.7, 𝐶 = 29°", options: ["𝐵 = 17°, 𝑐 = 25.17, 𝑏 = 15.76, 𝐴𝑟𝑒𝑎 = 75.21", "𝐵 = 61°, 𝑐 = 27.97, 𝑏 = 50.47, 𝐴𝑟𝑒𝑎 = 705.82", "𝐵 = 31°, 𝑐 = 17.13, 𝑏 = 5.17, 𝐴𝑟𝑒𝑎 = 5.80", "𝐵 = 58°, 𝑐 = 56.50, 𝑏 = 10.27, 𝐴𝑟𝑒𝑎 = 70.12"], correctAnswer: "𝐵 = 61°, 𝑐 = 27.97, 𝑏 = 50.47, 𝐴𝑟𝑒𝑎 = 705.82" },
+        { id: 78, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 9.3, 𝑐 = 6.2", options: ["𝑏 = 5.67, 𝐶 = 21°30′, 𝐵 = 68°30′, 𝐴𝑟𝑒𝑎 = 5.32", "𝑏 = 4.23, 𝐶 = 35°10′, 𝐵 = 54°50′, 𝐴𝑟𝑒𝑎 = 1.45", "𝑏 = 6.93, 𝐶 = 41°50′, 𝐵 = 48°10′, 𝐴𝑟𝑒𝑎 = 21.48", "𝑏 = 9.31, 𝐶 = 55°50′, 𝐵 = 44°10′, 𝐴𝑟𝑒𝑎 = 26.23"], correctAnswer: "𝑏 = 6.93, 𝐶 = 41°50′, 𝐵 = 48°10′, 𝐴𝑟𝑒𝑎 = 21.48" },
+        { id: 79, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑏 = 240, 𝐵 = 62°", options: ["𝐶 = 28°, 𝑐 = 25.17, 𝑎 = 127.60, 𝐴𝑟𝑒𝑎 = 15312", "𝐶 = 18°, 𝑐 = 23.63, 𝑎 = 39.45, 𝐴𝑟𝑒𝑎 = 12322", "𝐶 = 45°, 𝑐 = 26.15, 𝑎 = 23.40, 𝐴𝑟𝑒𝑎 = 12", "𝐶 = 13°, 𝑐 = 48.50, 𝑎 = 7.65, 𝐴𝑟𝑒𝑎 = 53"], correctAnswer: "𝐶 = 28°, 𝑐 = 25.17, 𝑎 = 127.60, 𝐴𝑟𝑒𝑎 = 15312" },
+        { id: 80, question: "Resolver el triángulo rectángulo, y hallar su área. Dados 𝑎 = 175.5, 𝐶 = 27°15′", options: ["𝐵 = 22°35′, 𝑐 = 18.84, 𝑏 = 16.32, 𝐴𝑟𝑒𝑎 = 70.18", "𝐵 = 62°45′, 𝑐 = 23.63, 𝑏 = 6.27, 𝐴𝑟𝑒𝑎 = 35.20", "𝐵 = 42°15′, 𝑐 = 60.46, 𝑏 = 56.12, 𝐴𝑟𝑒𝑎 = 68.50", "𝐵 = 62°45′, 𝑐 = 80.36, 𝑏 = 156.02, 𝐴𝑟𝑒𝑎 = 6268.88"], correctAnswer: "𝐵 = 62°45′, 𝑐 = 80.36, 𝑏 = 156.02, 𝐴𝑟𝑒𝑎 = 6268.88" },
+        { id: 81, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 41, 𝑏 = 19.5, 𝑐 = 32.48", options: ["𝐴 = 101°10′, 𝐵 = 27°50′, 𝐶 = 51°", "𝐴 = 110°, 𝐵 = 39°28′, 𝐶 = 71°32′", "𝐴 = 130°53′, 𝐵 = 48°27′, 𝐶 = 32°40′", "𝐴 = 98°45′, 𝐵 = 47°50′, 𝐶 = 13°30′"], correctAnswer: "𝐴 = 101°10′, 𝐵 = 27°50′, 𝐶 = 51°" },
+        { id: 82, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 5.312, 𝑏 = 10.913, 𝑐 = 13", options: ["𝐴 = 13°10′, 𝐵 = 75°50′, 𝐶 = 95°27′", "𝐴 = 29°30′, 𝐵 = 35°30′, 𝐶 = 115°30′", "𝐴 = 43°40′, 𝐵 = 66°20′, 𝐶 = 90°13′", "𝐴 = 23°40′, 𝐵 = 55°33′, 𝐶 = 100°47′"], correctAnswer: "𝐴 = 13°10′, 𝐵 = 75°50′, 𝐶 = 95°27′" },
+        { id: 83, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 25, 𝑏 = 31.51, 𝑐 = 29.25", options: ["𝐴 = 52°30′, 𝐵 = 17°30′, 𝐶 = 120°3′", "𝐴 = 48°25′, 𝐵 = 70°32′, 𝐶 = 61°3′", "𝐴 = 18°25′, 𝐵 = 60°20′, 𝐶 = 98°10′", "𝐴 = 39°25′, 𝐵 = 80°17′, 𝐶 = 110°52′"], correctAnswer: "𝐴 = 48°25′, 𝐵 = 70°32′, 𝐶 = 61°3′" },
+        { id: 84, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 85.04, 𝑏 = 70, 𝑐 = 79.20", options: ["𝐴 = 79°41′, 𝐵 = 95°48′, 𝐶 = 42°24′", "𝐴 = 19°21′, 𝐵 = 15°48′, 𝐶 = 125°13′", "𝐴 = 69°11′, 𝐵 = 50°18′, 𝐶 = 60°31′", "𝐴 = 13°20′, 𝐵 = 32°40′, 𝐶 = 130°26′"], correctAnswer: "𝐴 = 69°11′, 𝐵 = 50°18′, 𝐶 = 60°31′" },
+        { id: 85, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 1048, 𝑏 = 1136.82, 𝑐 = 767.58", options: ["𝐴 = 63°20′, 𝐵 = 75°47′, 𝐶 = 40°53′", "𝐴 = 13°30′, 𝐵 = 85°30′, 𝐶 = 65°5′", "𝐴 = 45°10′, 𝐵 = 15°40′, 𝐶 = 130°22′", "𝐴 = 23°46′, 𝐵 = 96°17′, 𝐶 = 43°3′"], correctAnswer: "𝐴 = 63°20′, 𝐵 = 75°47′, 𝐶 = 40°53′" },
+        { id: 86, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 33, 𝑏 = 51.47, 𝑐 = 46.25", options: ["𝐴 = 39°, 𝐵 = 79°, 𝐶 = 62°", "𝐴 = 39°, 𝐵 = 79°, 𝐶 = 62°", "𝐴 = 39°, 𝐵 = 79°, 𝐶 = 62°", "𝐴 = 39°, 𝐵 = 79°, 𝐶 = 62°"], correctAnswer: "𝐴 = 39°, 𝐵 = 79°, 𝐶 = 62°" },
+        { id: 87, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 32.56, 𝑏 = 40, 𝑐 = 16.79", options: ["𝐴 = 30°48′, 𝐵 = 110°20′, 𝐶 = 40°10′", "𝐴 = 25°20′, 𝐵 = 125°17′, 𝐶 = 29°45′", "𝐴 = 52°18′, 𝐵 = 103°37′, 𝐶 = 24°5′", "𝐴 = 21°38′, 𝐵 = 93°40′, 𝐶 = 14°55′"], correctAnswer: "𝐴 = 30°48′, 𝐵 = 110°20′, 𝐶 = 40°10′" },
+        { id: 88, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 28, 𝑏 = 34, 𝑐 = 26.3", options: ["𝐴 = 43°30′, 𝐵 = 66°20′, 𝐶 = 39°10′", "𝐴 = 53°30′, 𝐵 = 77°30′, 𝐶 = 49°", "𝐴 = 13°40′, 𝐵 = 120°35′, 𝐶 = 25°21′", "𝐴 = 45°20′, 𝐵 = 95°17′, 𝐶 = 19°33′"], correctAnswer: "𝐴 = 43°30′, 𝐵 = 66°20′, 𝐶 = 39°10′" },
+        { id: 89, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 32.45, 𝑏 = 27.21, 𝐶 = 66°56′", options: ["𝑐 = 33.19, 𝐴 = 64°6′, 𝐵 = 48°58′", "𝑐 = 13.49, 𝐴 = 24°36′, 𝐵 = 16′39′", "𝑐 = 25.20, 𝐴 = 45°28′, 𝐵 = 56°4′", "𝑐 = 52.80, 𝐴 = 17°12′, 𝐵 = 94′18′"], correctAnswer: "𝑐 = 33.19, 𝐴 = 64°6′, 𝐵 = 48°58′" },
+        { id: 90, question: "Resolver el triángulo oblicuángulo. Dados 𝑏 = 50, 𝑐 = 66.6, 𝐴 = 83°26′", options: ["𝑎 = 28.35, 𝐵 = 19°40′, 𝐶 = 79°10′", "𝑎 = 13.23, 𝐵 = 45°20′, 𝐶 = 23°20′", "𝑐 = 78.58, 𝐵 = 39°13′, 𝐶 = 57°21′", "𝑎 = 35.13, 𝐵 = 76°53′, 𝐶 = 17′40′"], correctAnswer: "𝑎 = 78.58, 𝐵 = 39°13′, 𝐶 = 57°21′" },
+        { id: 91, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 40, 𝑐 = 24.86, 𝐵 = 98°6′", options: ["𝑏 = 55.46, 𝐵 = 23°43′, 𝐶 = 49°28′", "𝑏 = 15.40, 𝐵 = 12°54′, 𝑐 = 37°31′", "𝑐 = 30.20, 𝐵 = 17°14′, 𝐶 = 33°46′", "𝑏 = 50, 𝐵 = 52°24′, 𝐶 = 29°30′"], correctAnswer: "𝑏 = 55.46, 𝐵 = 23°43′, 𝐶 = 49°28′" },
+        { id: 92, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 60, 𝑏 = 50, 𝐶 = 78°28′", options: ["𝑐 = 13.38, 𝐴 = 17°23′, 𝐵 = 56°37′", "𝑐 = 70, 𝐴 = 57°7′, 𝐵 = 44°25′", "𝑐 = 17.20, 𝐴 = 13°28′, 𝐵 = 14°22′", "𝑐 = 45.7, 𝐴 = 48°17′, 𝐶 = 19°33′"], correctAnswer: "𝑐 = 13.38, 𝐴 = 17°23′, 𝐵 = 56°37′" },
+        { id: 93, question: "Resolver el triángulo oblicuángulo. Dados 𝑏 = 49.8, 𝑐 = 77.6, 𝐴 = 59°11′", options: ["𝑎 = 4.28, 𝐵 = 19°20′, 𝑐 = 92°14′", "𝑎 = 8.67, 𝐵 = 57°30′, 𝑐 = 13°30′", "𝑎 = 13.23, 𝐵 = 9°10′, 𝑐 = 61°23′", "𝑎 = 67.4, 𝐵 = 39°23′, 𝑐 = 81°26′"], correctAnswer: "𝑎 = 67.4, 𝐵 = 39°23′, 𝑐 = 81°26′" },
+        { id: 94, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 41, 𝐵 = 27°50′, 𝐶 = 51°", options: ["𝑏 = 19.5, 𝑐 = 32.5, 𝐴 = 101°10′", "𝑏 = 9.45, 𝑐 = 25.3, 𝐴 = 110°43′", "𝑏 = 7.37, 𝑐 = 17.2, 𝐴 = 81°20′", "𝑥 = 8.43, 𝑐 = 68.1, 𝐴 = 113°30′"], correctAnswer: "𝑏 = 19.5, 𝑐 = 32.5, 𝐴 = 101°10′" },
+        { id: 95, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 78.6, 𝐴 = 83°26′, 𝐵 = 39°13′", options: ["𝑏 = 15, 𝑐 = 26.4, 𝐶 = 7°16′", "𝑏 = 48, 𝑐 = 17.3, 𝑐 = 34°46′", "𝑏 = 50, 𝑐 = 66.6, 𝐶 = 57°21′", "𝑏 = 37, 𝑐 = 12.9, 𝐶 = 43°14′"], correctAnswer: "𝑏 = 48, 𝑐 = 17.3, 𝑐 = 34°46′" },
+        { id: 96, question: "Resolver el triángulo oblicuángulo. Dados 𝑎 = 1048, 𝐴 = 63°20′, 𝐵 = 75°47′", options: ["𝑏 = 36.2, 𝑐 = 67.4, 𝑐 = 60°18′", "𝑏 = 16.4, 𝑐 = 56.3, 𝑐 = 35′", "𝑏 = 236.5, 𝑐 = 60.2, 𝑐 = 60′", "𝑏 = 1136.8, 𝑐 = 767.6, 𝑐 = 40°53′"], correctAnswer: "𝑏 = 1136.8, 𝑐 = 767.6, 𝑐 = 40°53′" },
+        { id: 97, question: "Para medir la altura de una torre nos situamos en un punto del suelo y vemos el punto más alto de la torre bajo un ángulo de 60°. Nos acercamos 5 metros a la torre en línea recta y el ángulo es de 80°. Hallar la altura de la torre.", options: ["𝑎𝑙𝑡𝑟𝑎 = 12.47 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 15.17 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 7.23 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 6.50 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑎𝑙𝑡𝑟𝑎 = 12.47 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 98, question: "Para medir la altura de una torre nos situamos en un punto del suelo y vemos el punto más alto de la torre bajo un ángulo de 60°. Nos acercamos 5 metros a la torre en línea recta y el ángulo es de 80°. Hallar la altura de la torre.", options: ["𝑎𝑙𝑡𝑟𝑎 = 13.50 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 23.30 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 18.51 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 12.92 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑎𝑙𝑡𝑟𝑎 = 12.92 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 99, question: "Pablo y Luis están situados cada uno a un lado de un árbol, distanciados 7.5 𝑚, calcular la altura del árbol", options: ["𝑎𝑙𝑡𝑟𝑎 = 7.90 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 4.20 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 1.40 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 3.09 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑎𝑙𝑡𝑟𝑎 = 7.90 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 100, question: "Pablo y Luis están situados cada uno a un lado de un árbol, distanciados 8.3 𝑚, calcular la altura del árbol", options: ["𝑎𝑙𝑡𝑟𝑎 = 4.50 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 3.36 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 2.13 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑎𝑙𝑡𝑟𝑎 = 7.27 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑎𝑙𝑡𝑟𝑎 = 4.50 𝑚𝑒𝑡𝑟𝑜𝑠" }
+    ];
+
+
+    // ***************************************************************
+    // 2. LÓGICA DE SELECCIÓN, CÁLCULO Y ENVÍO
+    // ***************************************************************
+
+    let currentQuizQuestions = [];
+    let scoreData = { score: 0, total: 0, percentage: 0, results: [] };
+    const MAX_QUESTIONS = quizData.length;
+
+    document.getElementById('totalQuestionsAvailable').textContent = MAX_QUESTIONS;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateQuiz() {
+        const numInput = document.getElementById('numQuestions');
+        let numQuestions = parseInt(numInput.value);
+
+        // 1. Validación de la cantidad de preguntas
+        if (isNaN(numQuestions) || numQuestions < 1) {
+            numQuestions = 1;
+        } else if (numQuestions > MAX_QUESTIONS) {
+            numQuestions = MAX_QUESTIONS;
+        }
+        numInput.value = numQuestions; // Actualizar el input con el valor validado
+
+        // 2. Actualizar el display de preguntas cargadas
+        document.getElementById('currentLoadedQuestions').textContent = numQuestions;
+
+        // 3. Mezclar y seleccionar las preguntas
+        shuffleArray(quizData);
+        currentQuizQuestions = quizData.slice(0, numQuestions);
+        
+        const quizForm = document.getElementById('quizForm');
+        quizForm.innerHTML = ''; // Limpiar el formulario anterior
+        document.getElementById('results').style.display = 'none'; // Ocultar resultados
+        document.getElementById('sendBtn').style.display = 'none'; // Ocultar botón de envío
+
+        // 4. Renderizar las preguntas
+        currentQuizQuestions.forEach((q, index) => {
+            const questionNumber = index + 1;
+            const questionBlock = document.createElement('div');
+            questionBlock.classList.add('question-block');
+            
+            let html = `<div class="question-text">${questionNumber}.- ${q.question}</div><div class="options">`;
+            
+            // Mezclamos las opciones
+            let shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach((option, optionIndex) => {
+                const radioName = `q${q.id}`;
+                const optionId = `q${q.id}opt${optionIndex}`;
+
+                html += `
+                    <label for="${optionId}">
+                        <input type="radio" id="${optionId}" name="${radioName}" value="${option}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+            questionBlock.innerHTML = html;
+            quizForm.appendChild(questionBlock);
+        });
+
+        // Asegurar que el scroll esté arriba para el nuevo examen
+        window.scrollTo(0, 0);
+    }
+
+    function calculateScore() {
+        if (currentQuizQuestions.length === 0) {
+            alert("Por favor, cargue el examen primero.");
+            return;
+        }
+
+        const quizForm = document.getElementById('quizForm');
+        const resultsDiv = document.getElementById('results');
+        const totalQuestions = currentQuizQuestions.length;
+        let score = 0;
+        let detailedResults = [];
+        
+        currentQuizQuestions.forEach((q, index) => {
+            const radioName = `q${q.id}`;
+            const selectedOption = quizForm.elements[radioName];
+            const questionBlock = quizForm.children[index];
+            const questionNumber = index + 1;
+            
+            // 1. Limpiar estilos y feedback anteriores
+            questionBlock.classList.remove('correct', 'incorrect');
+            const feedbackElement = questionBlock.querySelector('.correct-answer');
+            if (feedbackElement) { feedbackElement.remove(); }
+            Array.from(questionBlock.querySelectorAll('label')).forEach(label => {
+                label.style.fontWeight = 'normal';
+                label.style.backgroundColor = 'transparent';
+            });
+
+            let userAnswer = 'No Respondida';
+            let isCorrect = false;
+
+            if (selectedOption && selectedOption.value) {
+                userAnswer = selectedOption.value;
+                const correctAnswer = q.correctAnswer;
+                
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    isCorrect = true;
+                }
+            }
+
+            // 2. Aplicar estilos y mostrar respuesta correcta
+            if (isCorrect) {
+                questionBlock.classList.add('correct');
+            } else {
+                questionBlock.classList.add('incorrect');
+                
+                const answerFeedback = document.createElement('div');
+                answerFeedback.classList.add('correct-answer');
+                answerFeedback.innerHTML = `Respuesta Correcta: ${q.correctAnswer}`;
+                questionBlock.appendChild(answerFeedback);
+
+                Array.from(questionBlock.querySelectorAll(`input[name="${radioName}"]`)).forEach(input => {
+                    const label = input.parentElement;
+                    if (input.checked) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#f0c0c0';
+                    }
+                    if (input.value === q.correctAnswer) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#c3e6cb';
+                    }
+                });
+            }
+
+            // 3. Almacenar resultados detallados
+            detailedResults.push({
+                number: questionNumber,
+                question: q.question,
+                userAnswer: userAnswer,
+                correctAnswer: q.correctAnswer,
+                isCorrect: isCorrect
+            });
+        });
+
+        // 4. Actualizar la variable de resultados globales
+        const percentage = (score / totalQuestions) * 100;
+        scoreData = { score: score, total: totalQuestions, percentage: percentage, results: detailedResults };
+
+        // 5. Mostrar resultados en pantalla
+        resultsDiv.innerHTML = `Puntuación Final: ${score} / ${totalQuestions} preguntas (${percentage.toFixed(2)}%)`;
+        resultsDiv.style.display = 'block';
+        resultsDiv.classList.remove('incorrect', 'correct');
+        // Usar un criterio de aprobación simple (ej. 70%)
+        resultsDiv.classList.add(score >= (totalQuestions * 0.70) ? 'correct' : 'incorrect'); 
+        
+        // 6. Mostrar botón de envío y desplazar
+        document.getElementById('sendBtn').style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendResults() {
+        if (!scoreData || scoreData.results.length === 0 || scoreData.total === 0) {
+            alert("Primero debe calificar el examen.");
+            return;
+        }
+
+        let bodyContent = `Resultados del Examen de Trigonometría (Total: ${scoreData.total} preguntas):\n\n`;
+        bodyContent += `Puntuación: ${scoreData.score} de ${scoreData.total} (${scoreData.percentage.toFixed(2)}%)\n`;
+        bodyContent += `---------------------------------------------------\n\n`;
+
+        scoreData.results.forEach(res => {
+            const status = res.isCorrect ? "CORRECTA" : "INCORRECTA";
+            // Escapar saltos de línea y el caracter '&' para el cuerpo del mailto
+            const questionText = res.question.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const userAnswerText = res.userAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const correctAnswerText = res.correctAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+
+            bodyContent += `Pregunta ${res.number}: ${questionText}\n`;
+            bodyContent += `Respuesta del Usuario: ${userAnswerText}\n`;
+            bodyContent += `Respuesta Correcta: ${correctAnswerText}\n`;
+            bodyContent += `Estado: ${status}\n\n`;
+        });
+
+        const subject = encodeURIComponent(`Resultados Examen de Trigonometría: ${scoreData.score}/${scoreData.total}`);
+        const body = encodeURIComponent(bodyContent);
+        
+        // Construir el enlace mailto
+        const mailtoLink = `mailto:${DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
+
+        // Abrir el cliente de correo
+        window.location.href = mailtoLink;
+
+        alert(`Se abrirá su aplicación de correo con los resultados listos para enviar a ${DESTINATION_EMAIL}. Por favor, complete el envío manualmente.`);
+    }
+
+    // Inicializar el examen al cargar la página (carga 20 por defecto)
+    window.onload = generateQuiz;
+</script>
+
+</body>
+</html>
